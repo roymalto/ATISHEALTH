@@ -1,0 +1,38 @@
+version: "3.7"
+
+services:
+  openmrs:
+    environment:
+      # --- Keycloak integration ---
+      AUTHENTICATION_HANDLER: org.openmrs.module.keycloak.KeycloakAuthenticationHandler
+      KEYCLOAK_AUTH_SERVER_URL: https://keycloak.pinotech.solutions/
+      KEYCLOAK_REALM: bahmni
+      KEYCLOAK_RESOURCE: openmrs
+      KEYCLOAK_CREDENTIALS_SECRET: ${KEYCLOAK_CLIENT_SECRET:-changeme}
+      KEYCLOAK_SSL_REQUIRED: external
+      KEYCLOAK_PUBLIC_CLIENT: "false"
+      KEYCLOAK_CONFIDENTIAL_PORT: 0
+    depends_on:
+      - openmrsdb
+
+  openelis:
+    environment:
+      # --- Use OpenMRS (which uses Keycloak) ---
+      OPENMRS_URL: https://dev.pinotech.solutions/openmrs
+      OPENMRS_USERNAME: admin
+      OPENMRS_PASSWORD: Admin123
+    depends_on:
+      - openmrs
+
+  odoo:
+    environment:
+      # --- OAuth2 login using Keycloak ---
+      OAUTH_PROVIDER: keycloak
+      OAUTH_CLIENT_ID: odoo
+      OAUTH_CLIENT_SECRET: ${ODOO_CLIENT_SECRET:-changeme}
+      OAUTH_AUTH_URL: https://keycloak.pinotech.solutions/realms/bahmni/protocol/openid-connect/auth
+      OAUTH_TOKEN_URL: https://keycloak.pinotech.solutions/realms/bahmni/protocol/openid-connect/token
+      OAUTH_USERINFO_URL: https://keycloak.pinotech.solutions/realms/bahmni/protocol/openid-connect/userinfo
+      OAUTH_REDIRECT_URI: https://dev.pinotech.solutions/odoo/auth_oauth/signin
+    depends_on:
+      - openmrs
